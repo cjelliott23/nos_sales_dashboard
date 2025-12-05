@@ -1,0 +1,11 @@
+use sample999
+
+SELECT dorder as 'Date',sales.csono as 'Order_Number',cbcompany as 'Customer',sales.cslpnno as 'Sales_Person_No',cname as 'Sales_Person',
+saleitems.citemno as 'Item_No',itemlist.cdescript as 'Item', itemlist.cclass as 'Product_Class',
+saleitems.nordqty as 'Qty',saleitems.nprice as 'Price',saleitems.nsalesamt as 'Total'
+FROM (select * from sosord union select * from sosordh) sales -- puls current and archived sales
+left join arslpn saleperson on sales.cslpnno = saleperson.cslpnno -- adds list of sales person
+left join (select * from sostrs union select * from sostrsh) saleitems on sales.csono = saleitems.csono -- adds sale items from both current and archived
+left join (select * from icitem union select * from icitemh) itemlist on saleitems.citemno = itemlist.citemno --adds item list from both current and archived
+where lquote = 0 and saleitems.citemno is not null -- removing quotes and null item numbers
+order by sales.dorder, sales.csono -- order by date then order number
